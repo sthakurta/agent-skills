@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Re-sync vendored agent skills from upstream GitHub repositories.
 #
-# Copies plain files (not git submodules) into skills/<source>/, keeps each
-# source's LICENSE/README beside the skills, and rewrites skills/SOURCES.md
-# with the upstream URL, commit SHA, import date, and license.
+# Copies plain files (not git submodules) into skills/<source>/, and trading
+# collections into skills/trading/<source>/. Keeps each source's LICENSE/README
+# beside the skills, and rewrites skills/SOURCES.md with the upstream URL,
+# commit SHA, import date, and license.
 #
 # A skill is copied only when its license allows redistribution:
 #   Apache-2.0, MIT, or CC-BY-4.0.
@@ -426,6 +427,139 @@ EOF
   record_source "OpenAI" "openai" "$url" "$sha" "per skill (Apache-2.0 or MIT)" "$count" "permissive \`skills/.system\` and \`skills/.curated\`, \`README.md\`" "$notes"
 }
 
+prune_nonpermissive_skills() {
+  local label="$1"
+  local tree="$2"
+  local skill_md skill_dir file kind rel
+  [[ -d "$tree" ]] || return 0
+  while IFS= read -r -d '' skill_md; do
+    skill_dir="$(dirname "$skill_md")"
+    if file="$(license_file_in "$skill_dir")"; then
+      kind="$(classify_text_file "$file")"
+      if ! is_permissive "$kind"; then
+        rel="${skill_dir#"$tree"/}"
+        note_exclusion "$label" "$rel" "license is $kind, which does not grant permissive redistribution"
+        rm -rf "$skill_dir"
+      fi
+    fi
+  done < <(find "$tree" -name 'SKILL.md' -type f -print0)
+}
+
+sync_trading_source() {
+  local slug="$1"
+  local title="$2"
+  local url="$3"
+  local mode="$4"
+  local paths="$5"
+  local notes="$6"
+  local src="$WORKDIR/trading-$slug"
+  local dest="$OUT/trading/$slug"
+  local sha kind count
+  log "sync trading/$slug"
+  sha="$(clone_repo "$url" "$src")"
+  if [[ ! -f "$src/LICENSE" ]]; then
+    note_exclusion "$url" "/" "no LICENSE file"
+    record_source "$title (link only)" "trading/$slug" "$url" "$sha" "not copied" "0" "(none)" "No LICENSE file, so the tree was not copied."
+    return
+  fi
+  kind="$(classify_text_file "$src/LICENSE")"
+  if ! is_permissive "$kind"; then
+    note_exclusion "$url" "/" "root license is $kind"
+    record_source "$title (link only)" "trading/$slug" "$url" "$sha" "$kind" "0" "(none)" "Root license is $kind, so the tree was not copied."
+    return
+  fi
+  mkdir -p "$dest"
+  case "$mode" in
+    skills)
+      clean_copy "$src/skills" "$dest/skills"
+      ;;
+    plugins)
+      clean_copy "$src/plugins" "$dest/plugins"
+      ;;
+    root)
+      local skill_dir name
+      for skill_dir in "$src"/*/; do
+        [[ -d "$skill_dir" ]] || continue
+        [[ -f "${skill_dir}SKILL.md" ]] || continue
+        name="$(basename "$skill_dir")"
+        clean_copy "$skill_dir" "$dest/$name"
+      done
+      ;;
+    zubair)
+      clean_copy "$src/skills" "$dest/skills"
+      clean_copy "$src/trade" "$dest/trade"
+      clean_copy "$src/agents" "$dest/agents"
+      mkdir -p "$dest/scripts"
+      cp -a "$src/scripts/generate_trade_pdf.py" "$dest/scripts/generate_trade_pdf.py"
+      ;;
+    *)
+      log "unknown trading mode: $mode"
+      return 1
+      ;;
+  esac
+  if [[ "$slug" == "tradermonty" && -f "$src/skills-index.yaml" ]]; then
+    cp -a "$src/skills-index.yaml" "$dest/skills-index.yaml"
+  fi
+  copy_root_files "$src" "$dest" LICENSE README.md
+  prune_nonpermissive_skills "$url" "$dest"
+  count="$(count_skills "$dest")"
+  write_upstream "$dest" "$title" "$url" "$sha" "$kind" "$paths" "$notes"
+  record_source "$title" "trading/$slug" "$url" "$sha" "$kind" "$count" "$paths" "$notes"
+}
+
+sync_trading() {
+  cat >>"$MANIFEST" <<EOF
+## Trading
+
+Finance, news, sentiment, screener, and market-analysis skills live under [\`skills/trading\`](./trading). Anthropic's and OpenAI's catalogs in this snapshot have no trading skills to move here.
+
+Jake Schincariol's \`trader-skill\` and \`day-trader-skill\` share seven directory names (\`trader-alerts\`, \`trader-analyst\`, \`trader-broker\`, \`trader-budget\`, \`trader-news\`, \`trader-pelosi\`, \`trader-risk\`). The \`SKILL.md\` files differ (investing pack versus day-trading pack), so both copies are kept. No trading skill was byte-identical to a skill already vendored elsewhere in this repo. The \`skill-creator\` helpers bundled with himself65 and Awesome-finance-skills are not copies of \`anthropics/skills/skill-creator\`.
+
+EOF
+  sync_trading_source \
+    "tradermonty" \
+    "TraderMonty" \
+    "https://github.com/tradermonty/claude-trading-skills" \
+    "skills" \
+    "\`skills/\`, \`skills-index.yaml\`, \`LICENSE\`, \`README.md\`" \
+    "MIT. Equity and trader skills (screeners, calendars, charting, strategy). Copied the \`skills/\` tree and \`skills-index.yaml\`. \`examples/\`, \`skill-packages/\` (packaged duplicates), docs, and CI stay upstream. Chart images inside skill \`assets/\` folders stay, because those skills reference them."
+  sync_trading_source \
+    "himself65" \
+    "Alex Yang — finance-skills" \
+    "https://github.com/himself65/finance-skills" \
+    "plugins" \
+    "\`plugins/\`, \`LICENSE\`, \`README.md\`" \
+    "MIT. Market analysis, sentiment, market-data readers, and social/news readers, kept under \`plugins/<group>/skills/\`. Lockfiles and the surrounding package tooling stay upstream."
+  sync_trading_source \
+    "awesome-finance-skills" \
+    "AlphaEar — Awesome-finance-skills" \
+    "https://github.com/RKiding/Awesome-finance-skills" \
+    "skills" \
+    "\`skills/\`, \`LICENSE\`, \`README.md\`" \
+    "Apache-2.0. News, sentiment, stock data, and forecasting skills from the AlphaEar set published in this repository. The Kronos checkpoint under \`alphaear-predictor\` is included because that skill loads it. README figures and the repo test suite stay upstream."
+  sync_trading_source \
+    "trader-skill" \
+    "Jake Schincariol — trader-skill" \
+    "https://github.com/Jakeschincariol/trader-skill" \
+    "root" \
+    "top-level skill directories, \`LICENSE\`, \`README.md\`" \
+    "MIT. Eleven investing skills (news, Congress filings, screener, risk, tax, rebalance). Skills sit at the repository root, so that layout is preserved. Tests and the Claude plugin manifest stay upstream. Seven names also exist in day-trader-skill with different text."
+  sync_trading_source \
+    "day-trader-skill" \
+    "Jake Schincariol — day-trader-skill" \
+    "https://github.com/Jakeschincariol/day-trader-skill" \
+    "root" \
+    "top-level skill directories, \`LICENSE\`, \`README.md\`" \
+    "MIT. Eleven day-trading skills (scanner, news, entry, exit, replay). Skills sit at the repository root. Tests and the Claude plugin manifest stay upstream. Seven names also exist in trader-skill with different text."
+  sync_trading_source \
+    "ai-trading-claude" \
+    "Zubair Trabzada — ai-trading-claude" \
+    "https://github.com/zubair-trabzada/ai-trading-claude" \
+    "zubair" \
+    "\`skills/\`, \`trade/\`, \`agents/\`, \`scripts/generate_trade_pdf.py\`, \`LICENSE\`, \`README.md\`" \
+    "MIT. Technical, fundamental, sentiment, options, and portfolio skills, plus the \`trade\` router skill. \`agents/\` holds the specialist prompts those skills use. \`scripts/generate_trade_pdf.py\` is the PDF helper the report skill calls."
+}
+
 write_sources() {
   local exclusions
   if [[ -s "$EXCLUSIONS" ]]; then
@@ -455,7 +589,7 @@ EOF
 publish() {
   mkdir -p "$SKILLS_ROOT"
   local slug
-  for slug in mattpocock addyosmani superpowers anthropics tech-leads-club vercel-labs openai; do
+  for slug in mattpocock addyosmani superpowers anthropics tech-leads-club vercel-labs openai trading; do
     rm -rf "${SKILLS_ROOT:?}/$slug"
   done
   rm -f "$SKILLS_ROOT/SOURCES.md"
@@ -469,11 +603,16 @@ sync_anthropics
 sync_tech_leads_club
 sync_vercel
 sync_openai
+sync_trading
 write_sources
 publish
 
 log "Imported skill counts:"
 for slug in mattpocock addyosmani superpowers anthropics tech-leads-club vercel-labs openai; do
   printf '  %-18s %s\n' "$slug" "$(count_skills "$SKILLS_ROOT/$slug")"
+done
+log "Trading:"
+for slug in tradermonty himself65 awesome-finance-skills trader-skill day-trader-skill ai-trading-claude; do
+  printf '  %-24s %s\n' "$slug" "$(count_skills "$SKILLS_ROOT/trading/$slug")"
 done
 log "Wrote $SKILLS_ROOT/SOURCES.md"

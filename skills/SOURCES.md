@@ -122,6 +122,96 @@ Codex skills catalog. There is no root LICENSE. The README says each skill's lic
 
 The Figma skills point at the Figma Developer Terms instead of a permissive grant, so they are link-only. Notion skills in this snapshot are MIT and are included with their license file.
 
+## Trading
+
+Finance, news, sentiment, screener, and market-analysis skills live under [`skills/trading`](./trading). Anthropic's and OpenAI's catalogs in this snapshot have no trading skills to move here.
+
+Jake Schincariol's `trader-skill` and `day-trader-skill` share seven directory names (`trader-alerts`, `trader-analyst`, `trader-broker`, `trader-budget`, `trader-news`, `trader-pelosi`, `trader-risk`). The `SKILL.md` files differ (investing pack versus day-trading pack), so both copies are kept. No trading skill was byte-identical to a skill already vendored elsewhere in this repo. The `skill-creator` helpers bundled with himself65 and Awesome-finance-skills are not copies of `anthropics/skills/skill-creator`.
+
+## TraderMonty
+
+| | |
+|---|---|
+| Folder | [`skills/trading/tradermonty`](./trading/tradermonty) |
+| Upstream | https://github.com/tradermonty/claude-trading-skills |
+| Commit | `4575d44819bd9420b2f9462c23e268c233d031c4` |
+| Imported | 2026-11-30 |
+| License | MIT |
+| Skills imported | 74 |
+| Paths copied | `skills/`, `skills-index.yaml`, `LICENSE`, `README.md` |
+
+MIT. Equity and trader skills (screeners, calendars, charting, strategy). Copied the `skills/` tree and `skills-index.yaml`. `examples/`, `skill-packages/` (packaged duplicates), docs, and CI stay upstream. Chart images inside skill `assets/` folders stay, because those skills reference them.
+
+## Alex Yang — finance-skills
+
+| | |
+|---|---|
+| Folder | [`skills/trading/himself65`](./trading/himself65) |
+| Upstream | https://github.com/himself65/finance-skills |
+| Commit | `a0850786e72aa23b92862f9f1635b0de506fe206` |
+| Imported | 2026-11-30 |
+| License | MIT |
+| Skills imported | 26 |
+| Paths copied | `plugins/`, `LICENSE`, `README.md` |
+
+MIT. Market analysis, sentiment, market-data readers, and social/news readers, kept under `plugins/<group>/skills/`. Lockfiles and the surrounding package tooling stay upstream.
+
+## AlphaEar — Awesome-finance-skills
+
+| | |
+|---|---|
+| Folder | [`skills/trading/awesome-finance-skills`](./trading/awesome-finance-skills) |
+| Upstream | https://github.com/RKiding/Awesome-finance-skills |
+| Commit | `853f09b4d0baae747759ed31e21ed5c5b2316a5f` |
+| Imported | 2026-11-30 |
+| License | Apache-2.0 |
+| Skills imported | 10 |
+| Paths copied | `skills/`, `LICENSE`, `README.md` |
+
+Apache-2.0. News, sentiment, stock data, and forecasting skills from the AlphaEar set published in this repository. The Kronos checkpoint under `alphaear-predictor` is included because that skill loads it. README figures and the repo test suite stay upstream.
+
+## Jake Schincariol — trader-skill
+
+| | |
+|---|---|
+| Folder | [`skills/trading/trader-skill`](./trading/trader-skill) |
+| Upstream | https://github.com/Jakeschincariol/trader-skill |
+| Commit | `5189e79b9a480755a3733ac9713f5353981dbe18` |
+| Imported | 2026-11-30 |
+| License | MIT |
+| Skills imported | 11 |
+| Paths copied | top-level skill directories, `LICENSE`, `README.md` |
+
+MIT. Eleven investing skills (news, Congress filings, screener, risk, tax, rebalance). Skills sit at the repository root, so that layout is preserved. Tests and the Claude plugin manifest stay upstream. Seven names also exist in day-trader-skill with different text.
+
+## Jake Schincariol — day-trader-skill
+
+| | |
+|---|---|
+| Folder | [`skills/trading/day-trader-skill`](./trading/day-trader-skill) |
+| Upstream | https://github.com/Jakeschincariol/day-trader-skill |
+| Commit | `3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd` |
+| Imported | 2026-11-30 |
+| License | MIT |
+| Skills imported | 11 |
+| Paths copied | top-level skill directories, `LICENSE`, `README.md` |
+
+MIT. Eleven day-trading skills (scanner, news, entry, exit, replay). Skills sit at the repository root. Tests and the Claude plugin manifest stay upstream. Seven names also exist in trader-skill with different text.
+
+## Zubair Trabzada — ai-trading-claude
+
+| | |
+|---|---|
+| Folder | [`skills/trading/ai-trading-claude`](./trading/ai-trading-claude) |
+| Upstream | https://github.com/zubair-trabzada/ai-trading-claude |
+| Commit | `c6d7252211a72405cefaff3e62d27a032c58348c` |
+| Imported | 2026-11-30 |
+| License | MIT |
+| Skills imported | 16 |
+| Paths copied | `skills/`, `trade/`, `agents/`, `scripts/generate_trade_pdf.py`, `LICENSE`, `README.md` |
+
+MIT. Technical, fundamental, sentiment, options, and portfolio skills, plus the `trade` router skill. `agents/` holds the specialist prompts those skills use. `scripts/generate_trade_pdf.py` is the PDF helper the report skill calls.
+
 ## Exclusions (link only)
 
 These paths were not copied. Use the upstream tree at the commit named above.

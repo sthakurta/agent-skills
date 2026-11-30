@@ -16,6 +16,7 @@ skills/
   tech-leads-club/     MIT + CC-BY-4.0
   vercel-labs/         MIT (README grant)
   openai/              Apache-2.0 or MIT per skill
+  trading/             finance, news, sentiment, and market skills
 ```
 
 Each folder contains `UPSTREAM.md`, the upstream `LICENSE` or `README` that states the grant, and that source's `skills/` tree. Category folders and per-skill `LICENSE.txt` files are left where upstream put them.
@@ -64,6 +65,23 @@ The five named sources are all present. Two further official catalogs are includ
 
 A third optional collection was left out. Other widely starred repositories in this space are agent harnesses or persona packs, and this tree is limited to skill collections with a clear permissive grant.
 
+## Trading
+
+[`skills/trading/`](skills/trading) holds finance skills: market analysis, news, sentiment, screeners, and trade planning. **148 skills.** Each source has its own `LICENSE`, `README.md`, and `UPSTREAM.md`. Provenance is in [`skills/SOURCES.md`](skills/SOURCES.md).
+
+| Folder | Upstream | Commit | License | Skills |
+|---|---|---|---|---|
+| [`tradermonty`](skills/trading/tradermonty) | [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) | [`4575d44`](https://github.com/tradermonty/claude-trading-skills/commit/4575d44819bd9420b2f9462c23e268c233d031c4) | MIT | 74 |
+| [`himself65`](skills/trading/himself65) | [himself65/finance-skills](https://github.com/himself65/finance-skills) | [`a085078`](https://github.com/himself65/finance-skills/commit/a0850786e72aa23b92862f9f1635b0de506fe206) | MIT | 26 |
+| [`awesome-finance-skills`](skills/trading/awesome-finance-skills) | [RKiding/Awesome-finance-skills](https://github.com/RKiding/Awesome-finance-skills) | [`853f09b`](https://github.com/RKiding/Awesome-finance-skills/commit/853f09b4d0baae747759ed31e21ed5c5b2316a5f) | Apache-2.0 | 10 |
+| [`trader-skill`](skills/trading/trader-skill) | [Jakeschincariol/trader-skill](https://github.com/Jakeschincariol/trader-skill) | [`5189e79`](https://github.com/Jakeschincariol/trader-skill/commit/5189e79b9a480755a3733ac9713f5353981dbe18) | MIT | 11 |
+| [`day-trader-skill`](skills/trading/day-trader-skill) | [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) | [`3d0f4ef`](https://github.com/Jakeschincariol/day-trader-skill/commit/3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd) | MIT | 11 |
+| [`ai-trading-claude`](skills/trading/ai-trading-claude) | [zubair-trabzada/ai-trading-claude](https://github.com/zubair-trabzada/ai-trading-claude) | [`c6d7252`](https://github.com/zubair-trabzada/ai-trading-claude/commit/c6d7252211a72405cefaff3e62d27a032c58348c) | MIT | 16 |
+
+All six requested repositories exist and publish a permissive license, so each one is vendored. TraderMonty's copy is the `skills/` tree (screeners, calendars, chart studies), not the packaged duplicates or the example workspace. himself65 keeps the `plugins/<group>/skills/` layout (market data, sentiment, news readers). Awesome-finance-skills is the Apache-2.0 AlphaEar set: news, sentiment, stock data, and a forecasting skill, including the checkpoint that skill loads. Jake Schincariol's two packs are separate: an investing set and a day-trading set. They share seven directory names, and the `SKILL.md` text differs, so both copies are kept. Zubair Trabzada's tree includes the analysis skills, the `trade` router, the specialist agent prompts, and the PDF helper those skills call.
+
+Nothing already in the other collections was byte-identical to a trading skill, so nothing was dropped as a duplicate. The Anthropic and OpenAI catalogs in this snapshot have no trading skills. No further finance collection was added: the search did not turn up another skill set that was both clearly about markets and a better fit than these six.
+
 ## Licenses and attribution
 
 Redistribution follows the upstream grant. The update script copies a skill when its license is Apache-2.0, MIT, or CC-BY-4.0, and leaves anything else as a link.
@@ -73,6 +91,7 @@ Redistribution follows the upstream grant. The update script copies a skill when
 - **Tech Leads Club** ([tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills)) is the public Tech Leads Club catalog. The root `LICENSE` is dual: MIT for software, and [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) for Tech Leads Club `SKILL.md` text. Attribute Tech Leads Club and link to the upstream repository. The skill files in this snapshot are unmodified. Twelve skills ship a separate Apache-2.0 or MIT `LICENSE.txt` (cloud deploy, Sentry, security, Figma, and GitHub workflows); those files stay next to the skill. The monorepo CLI, marketplace, and lockfile are not part of this copy. The catalog's `(category)/skill-name` layout is preserved.
 - **Vercel Labs** is MIT as declared in the vendored README.
 - **OpenAI** skills are included only with their own Apache-2.0 or MIT `LICENSE.txt`. Notion's skills in this snapshot are MIT.
+- **Trading collections** are MIT, except [RKiding/Awesome-finance-skills](https://github.com/RKiding/Awesome-finance-skills), which is Apache-2.0. Each folder keeps the upstream `LICENSE`.
 
 ## Link-only paths
 
